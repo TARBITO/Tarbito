@@ -1,1 +1,1 @@
-{"name": "پنل مدیریت تربیتو", "short_name": "پنل تربیتو", "start_url": "./", "display": "standalone", "dir": "rtl", "lang": "fa", "background_color": "#EEF3F6", "theme_color": "#1B5E48"}
+{"name": "پنل مدیریت تربیتو", "short_name": "پنل تربیتو", "start_url": "./admin.html", "display": "standalone", "dir": "rtl", "lang": "fa", "background_color": "#EEF3F6", "theme_color": "#1B5E48"}
