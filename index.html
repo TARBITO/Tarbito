@@ -23,7 +23,7 @@ const get=async(t,o)=>{const h={apikey:CFG.key};if(CFG.key.startsWith('eyJ'))h.A
 try{const [s,b,c,t,k]=await Promise.all([get('settings'),get('blocks',1),get('categories',1),get('topics',1),get('contents',1)]);S={set:Object.fromEntries(s.map(x=>[x.key,x.value])),blocks:b,cats:c,topics:t,cont:k}}catch(e){$('#m').textContent='خطا در دریافت اطلاعات: '+e.message;return}
 try{A.s=JSON.parse(localStorage.getItem('tb_s')||'null')}catch(e){}await loadProfile();$('#sn').textContent=st('site_name');document.title=st('footer_text')||st('site_name');const nv=$('#nv');for(let i=1;i<=5;i++){if(st('nav'+i+'_text')){const a=E('a','',st('nav'+i+'_text'));a.href=U(st('nav'+i+'_url'));nv.append(a)}}
 const lg=$('#lg');lg.onclick=()=>go({t:A.user?'acct':'auth'});authUI();const f=$('#ft');f.append(st('footer_text'),E('br'));const c=E('a','','کانال ایتا');c.href=U(st('channel_url'));f.append(c);$('#hm').onclick=()=>{V=[{t:'home'}];render()};render()}
-function jerr(r){const j=r.j||{};return j.msg||j.error_description||j.message||('کد '+r.status)}
+function jerr(r){const j=r.j||{};return (j.msg||j.error_description||j.message||('کد '+r.status))+(j.error_code?' ['+j.error_code+']':'')}
 async function api(path,method,body,tok){const h={apikey:CFG.key,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;try{const r=await fetch(CFG.url+path,{method,headers:h,body:body?JSON.stringify(body):undefined});let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}catch(e){return{ok:false,status:0,j:{msg:'اتصال برقرار نشد'}}}}
 function saveS(s){if(s&&!s.expires_at)s.expires_at=Math.floor(Date.now()/1000)+(s.expires_in||3600);A.s=s;try{s?localStorage.setItem('tb_s',JSON.stringify(s)):localStorage.removeItem('tb_s')}catch(e){}}
 async function token(){if(!A.s)return null;if((A.s.expires_at||0)*1000>Date.now()+60000)return A.s.access_token;const r=await api('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:A.s.refresh_token});if(r.ok&&r.j.access_token){saveS(r.j);return r.j.access_token}saveS(null);A.user=null;return null}
@@ -44,7 +44,7 @@ sb2.onclick=async()=>{ms.className='msg';ms.textContent='';const un=f.username.v
 const r=reg?await api('/auth/v1/signup','POST',{email:em,password:pw,data:{name:f.name.value.trim()}}):await api('/auth/v1/token?grant_type=password','POST',{email:em,password:pw});sb2.disabled=false;
 if(r.ok&&r.j.access_token){saveS(r.j);await loadProfile();authUI();render()}
 else if(r.ok){ms.className='msg ok';ms.textContent='حساب ساخته شد؛ لطفاً وارد شوید.'}
-else ms.textContent=(!reg&&r.status==400?'نام کاربری یا رمز اشتباه است':(reg&&(r.status==422||/already/i.test(jerr(r)))?'این نام کاربری قبلاً گرفته شده است':'خطا: '+jerr(r)))}};draw()}
+else ms.textContent=(!reg&&r.status==400?'نام کاربری یا رمز اشتباه است':(reg&&/already|registered/i.test(jerr(r))?'این نام کاربری قبلاً گرفته شده است':'خطا: '+jerr(r)))}};draw()}
 m.append(w)}
 const go=v=>{V.push(v);render()},back=()=>{if(V.length>1)V.pop();render()};
 const kids=id=>S.cats.filter(c=>c.parent_id==id),tops=id=>S.topics.filter(t=>t.category_id==id),cat=id=>S.cats.find(c=>c.id==id);
