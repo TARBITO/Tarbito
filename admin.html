@@ -16,6 +16,7 @@ blocks:{n:'بخش‌های صفحه اول',pk:'id',f:[['type','نوع بخش','
 settings:{n:'متن‌های سایت',pk:'key',f:[['key','کلید (فقط انگلیسی)'],['label','توضیح'],['value','مقدار','area']],lab:r=>r.label||r.key},
 categories:{n:'مسیرها، گروه‌ها و سن‌ها',pk:'id',f:[['kind','نوع','sel',Object.entries(KIND)],['parent_id','مسیر والد (فقط برای گروه)','rel','categories',c=>c.kind=='path'],['title','عنوان'],['subtitle','زیرعنوان'],['question','عنوان صفحهٔ داخلی'],['color','رنگ','sel',COL],SORT,PUB],lab:r=>KIND[r.kind]+' · '+r.title},
 topics:{n:'موضوع‌ها',pk:'id',f:[['category_id','دسته / گروه','rel','categories',c=>c.kind!='path'],['title','عنوان موضوع'],SORT,PUB],lab:r=>r.title},
+profiles:{n:'کاربران',pk:'id',noadd:1,f:[['name','نام'],['email','نام کاربری (قبل از @)'],['child_stage','مرحلهٔ سنی فرزند']],lab:r=>(r.name||'—')+' · '+(r.email||'').split('@')[0]},
 contents:{n:'محتوا',pk:'id',f:[['topic_id','موضوع','rel','topics',()=>true],['type','نوع','sel',Object.entries(TYPE)],['title','عنوان'],['description','توضیح','area'],['url','لینک'],['image','تصویر','img'],SORT,PUB],lab:r=>TYPE[r.type]+' · '+(r.title||'')}};
 let C={},cur='blocks',filt='';
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3500)};
@@ -27,7 +28,7 @@ $('#login').hidden=true;$('#app').hidden=false;await load();tabs();list()}
 $('#go').onclick=async()=>{const r=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(r.error){$('#lerr').textContent='ایمیل یا رمز اشتباه است.';return}start()};
 $('#out').onclick=async()=>{await sb.auth.signOut();start()};
 function tabs(){const w=$('#tabs');w.replaceChildren(...Object.keys(T).map(t=>{const b=E('button',t==cur?'on':'',T[t].n);b.onclick=()=>{cur=t;filt='';tabs();list()};return b}))}
-function list(){const m=$('#body');m.replaceChildren();const d=T[cur],top=E('div','card');const add=E('button','pri','+ افزودن');add.onclick=()=>form({});const s=E('input');s.type='text';s.placeholder='جست‌وجو…';s.value=filt;s.style.margin='10px 0 0';s.oninput=()=>{filt=s.value;rows()};top.append(add,s);m.append(top);const box=E('div','card');m.append(box);
+function list(){const m=$('#body');m.replaceChildren();const d=T[cur],top=E('div','card');const add=E('button','pri','+ افزودن');add.onclick=()=>form({});const s=E('input');s.type='text';s.placeholder='جست‌وجو…';s.value=filt;s.style.margin='10px 0 0';s.oninput=()=>{filt=s.value;rows()};if(!d.noadd)top.append(add);top.append(s);m.append(top);const box=E('div','card');m.append(box);
 function rows(){box.replaceChildren();(C[cur]||[]).filter(r=>!filt||d.lab(r).includes(filt)).forEach(r=>{const x=E('div','row'+(r.published===false?' off':''));const l=E('div');l.append(E('div','',d.lab(r)));if(cur=='topics'||cur=='contents'){const p=cur=='topics'?(C.categories.find(c=>c.id==r.category_id)||{}).title:(C.topics.find(t=>t.id==r.topic_id)||{}).title;l.append(E('small','',p||''))}const e=E('button','','ویرایش');e.onclick=()=>form(r);x.append(l,e);box.append(x)});if(!box.children.length)box.textContent='موردی نیست.'}rows()}
 function form(r){const d=T[cur],m=$('#body');m.replaceChildren();const c=E('div','card');const inp={};
 d.f.forEach(([k,lb,ty,o,fl])=>{c.append(E('label','',lb));let e;
